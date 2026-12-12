@@ -1,0 +1,11 @@
+src/**
+test/**
+scripts/**
+node_modules/**
+.test-results/**
+tsconfig.json
+package-lock.json
+.gitignore
+.vscode/**
+dist/sync-core.cjs
+dist/*.map
