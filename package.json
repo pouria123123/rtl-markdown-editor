@@ -3,8 +3,12 @@
   "displayName": "RTL Markdown Toggle",
   "description": "Edit Persian and Arabic Markdown with a reversible RTL/LTR toggle and left-to-right code blocks.",
   "version": "0.1.0",
-  "publisher": "pouria-local",
+  "publisher": "pouria123123",
   "license": "MIT",
+  "repository": {
+  "type": "git",
+  "url": "https://github.com/YOUR_USERNAME/rtl-markdown-toggle.git"
+},
   "engines": {
     "vscode": "^1.96.0"
   },
