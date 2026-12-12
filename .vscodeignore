@@ -9,3 +9,4 @@ package-lock.json
 .vscode/**
 dist/sync-core.cjs
 dist/*.map
+media/**

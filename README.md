@@ -1,3 +1,4 @@
+![RTL Markdown Toggle demo](media/demo.gif)
 # RTL Markdown Toggle
 
 A local VS Code Markdown source editor for Persian and Arabic, with a reversible **RTL On / RTL Off** button. It uses CodeMirror 6 inside VS Code's supported custom text editor API.

@@ -133,7 +133,7 @@
     "test": "npm run build && node --test test/*.test.cjs",
     "test:browser": "node test/browser.mjs",
     "test:vscode": "node test/run-vscode.mjs",
-    "package": "npm run check && npm run build && vsce package --allow-missing-repository --no-dependencies --out ../outputs/rtl-markdown-toggle-0.1.0.vsix"
+    "package": "npm run check && npm run build && vsce package --no-dependencies --githubBranch master"
   },
   "dependencies": {
     "@codemirror/collab": "^6.1.1",
