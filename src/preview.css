@@ -1,0 +1,41 @@
+/* Scope direction to rendered Markdown; do not restyle VS Code's preview controls. */
+.rtl-markdown-preview {
+  text-align: start;
+}
+
+/* VS Code adds dir="auto" to blocks. Let the explicit preview toggle win. */
+.rtl-markdown-preview [dir="auto"] {
+  direction: inherit;
+}
+
+.rtl-markdown-preview :is(th, td) {
+  unicode-bidi: plaintext;
+}
+
+.rtl-markdown-preview[dir="rtl"] :is(ul, ol) {
+  padding-inline-start: 2em;
+  padding-inline-end: 0;
+}
+
+.rtl-markdown-preview[dir="rtl"] blockquote {
+  border-left: 0;
+  border-inline-start: 5px solid var(--vscode-textBlockQuote-border);
+  margin-inline-start: 5px;
+  margin-inline-end: 0;
+}
+
+/* Preserve explicit Markdown column alignment, including numeric columns. */
+.rtl-markdown-preview[dir="rtl"] :is(th, td):not([align]):not([style*="text-align"]) {
+  text-align: start;
+}
+
+/* Isolate code, formulas and diagrams without reversing their syntax or arrows. */
+.rtl-markdown-preview :is(pre, code, kbd, samp, .mermaid, .mermaid-wrapper, .mermaid-content, .language-mermaid, .katex, mjx-container) {
+  direction: ltr;
+  unicode-bidi: isolate;
+  text-align: left;
+}
+
+.rtl-markdown-preview :is(pre, .mermaid, .language-mermaid) {
+  overflow-x: auto;
+}

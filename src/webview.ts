@@ -25,7 +25,7 @@ let view: EditorView | undefined;
 let direction: Direction = 'rtl';
 let inFlight = false, actionInFlight = false, blocked = false;
 let recoveryDraft: string | undefined;
-const actions: Array<'save' | 'undo' | 'redo' | 'standard'> = [];
+const actions: Array<'save' | 'undo' | 'redo' | 'standard' | 'preview'> = [];
 const highlighting = HighlightStyle.define([
   { tag: tags.heading, fontWeight: '700', color: 'var(--vscode-editor-foreground)' },
   { tag: tags.strong, fontWeight: '700' },
@@ -95,7 +95,7 @@ function pump(): void {
   }
 }
 
-function queueAction(action: 'save' | 'undo' | 'redo' | 'standard'): boolean {
+function queueAction(action: 'save' | 'undo' | 'redo' | 'standard' | 'preview'): boolean {
   actions.push(action); pump(); return true;
 }
 
@@ -118,6 +118,7 @@ function toggleDirection(): boolean {
 
 toggle.addEventListener('click', toggleDirection);
 document.querySelector('#standard')!.addEventListener('click', () => queueAction('standard'));
+document.querySelector('#preview')!.addEventListener('click', () => queueAction('preview'));
 retry.addEventListener('click', () => { blocked = false; notice.hidden = true; retry.hidden = true; pump(); });
 recover.addEventListener('click', () => {
   if (!view || recoveryDraft === undefined) return;

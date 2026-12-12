@@ -6,7 +6,7 @@ export type ClientMessage =
   | { type: 'push'; version: number; updates: WireUpdate[] }
   | { type: 'pull'; version: number }
   | { type: 'direction'; direction: Direction }
-  | { type: 'action'; action: 'save' | 'undo' | 'redo' | 'standard' };
+  | { type: 'action'; action: 'save' | 'undo' | 'redo' | 'standard' | 'preview' };
 export type HostMessage =
   | { type: 'init'; text: string; version: number; clientID: string; direction: Direction; settings: Settings }
   | { type: 'updates'; fromVersion: number; updates: WireUpdate[] }

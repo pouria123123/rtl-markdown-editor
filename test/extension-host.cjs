@@ -15,7 +15,8 @@ exports.run = async function () {
   let input = vscode.window.tabGroups.activeTabGroup.activeTab.input;
   assert.ok(input instanceof vscode.TabInputCustom);
   assert.equal(input.viewType, 'rtlMarkdown.editor');
-  assert.ok(vscode.extensions.getExtension('pouria-local.rtl-markdown-toggle').isActive);
+  const manifest = require('../package.json');
+  assert.ok(vscode.extensions.getExtension(`${manifest.publisher}.${manifest.name}`).isActive);
   const original = doc.getText();
   await vscode.commands.executeCommand('rtlMarkdown.toggle');
   await vscode.commands.executeCommand('rtlMarkdown.toggle');
@@ -40,7 +41,8 @@ exports.run = async function () {
   await vscode.commands.executeCommand('rtlMarkdown.toggle');
   input = vscode.window.tabGroups.activeTabGroup.activeTab.input;
   assert.ok(input instanceof vscode.TabInputCustom);
-  const report = { app: 'VS Code ' + vscode.version, customEditorOpened: true, toggleDoesNotModifyFile: true, savePreservesBomAndCrlf: true, nativeUndoRedo: true, standardEditorReturn: true };
+  const previewReport = await require('./preview-vscode.cjs').run(root);
+  const report = { app: 'VS Code ' + vscode.version, customEditorOpened: true, toggleDoesNotModifyFile: true, savePreservesBomAndCrlf: true, nativeUndoRedo: true, standardEditorReturn: true, ...previewReport };
   await fs.writeFile(path.join(root, 'vscode-report.json'), JSON.stringify(report, null, 2));
   console.log('PASS:', JSON.stringify(report));
 };

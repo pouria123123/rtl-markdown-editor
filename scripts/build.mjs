@@ -6,9 +6,11 @@ await fs.mkdir('dist', { recursive: true });
 const results = await Promise.all([
   build({ entryPoints: ['src/extension.ts'], outfile: 'dist/extension.cjs', bundle: true, platform: 'node', format: 'cjs', target: 'node18', external: ['vscode'], metafile: true, legalComments: 'eof' }),
   build({ entryPoints: ['src/webview.ts'], outfile: 'dist/webview.js', bundle: true, platform: 'browser', format: 'iife', target: 'chrome120', metafile: true, legalComments: 'eof' }),
-  build({ entryPoints: ['src/sync-core.ts'], outfile: 'dist/sync-core.cjs', bundle: true, platform: 'node', format: 'cjs', target: 'node18', metafile: true, legalComments: 'eof' })
+  build({ entryPoints: ['src/sync-core.ts'], outfile: 'dist/sync-core.cjs', bundle: true, platform: 'node', format: 'cjs', target: 'node18', metafile: true, legalComments: 'eof' }),
+  build({ entryPoints: ['src/preview.ts'], outfile: 'dist/preview.cjs', bundle: true, platform: 'node', format: 'cjs', target: 'node18', metafile: true })
 ]);
 await fs.copyFile('src/webview.css', 'dist/webview.css');
+await fs.copyFile('src/preview.css', 'dist/preview.css');
 const roots = new Set();
 for (const result of results) for (const input of Object.keys(result.metafile.inputs)) {
   if (!input.startsWith('node_modules/')) continue;

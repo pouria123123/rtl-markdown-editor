@@ -8,5 +8,6 @@ package-lock.json
 .gitignore
 .vscode/**
 dist/sync-core.cjs
+dist/preview.cjs
 dist/*.map
 media/**

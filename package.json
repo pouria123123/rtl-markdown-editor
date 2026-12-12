@@ -1,14 +1,14 @@
 {
   "name": "rtl-markdown-toggle",
   "displayName": "RTL Markdown Toggle",
-  "description": "Edit Persian and Arabic Markdown with a reversible RTL/LTR toggle and left-to-right code blocks.",
-  "version": "0.1.0",
+  "description": "Persian and Arabic Markdown source editing and rendered RTL previews, with reversible toggles and left-to-right code and diagrams.",
+  "version": "0.2.0",
   "publisher": "pouria123123",
   "license": "MIT",
   "repository": {
-  "type": "git",
-  "url": "https://github.com/pouria123123/rtl-markdown-editor"
-},
+    "type": "git",
+    "url": "https://github.com/pouria123123/rtl-markdown-editor"
+  },
   "engines": {
     "vscode": "^1.96.0"
   },
@@ -61,6 +61,18 @@
         "command": "rtlMarkdown.standard",
         "title": "Open Standard Text Editor",
         "category": "RTL Markdown"
+      },
+      {
+        "command": "rtlMarkdown.preview",
+        "title": "Open Markdown Preview",
+        "category": "RTL Markdown",
+        "icon": "$(open-preview)"
+      },
+      {
+        "command": "rtlMarkdown.togglePreview",
+        "title": "Toggle Preview RTL On / Off",
+        "category": "RTL Markdown",
+        "icon": "$(text-direction-rtl)"
       }
     ],
     "keybindings": [
@@ -68,21 +80,32 @@
         "command": "rtlMarkdown.toggle",
         "key": "ctrl+alt+shift+r",
         "mac": "cmd+alt+shift+r",
-        "when": "editorLangId == markdown || activeCustomEditorId == rtlMarkdown.editor"
+        "when": "editorLangId == markdown || activeCustomEditorId == rtlMarkdown.editor || activeWebviewPanelId == 'markdown.preview' || activeCustomEditorId == 'vscode.markdown.preview.editor'"
+      },
+      {
+        "command": "rtlMarkdown.preview",
+        "key": "ctrl+shift+v",
+        "mac": "cmd+shift+v",
+        "when": "activeCustomEditorId == rtlMarkdown.editor"
       }
     ],
     "menus": {
       "editor/title": [
         {
           "command": "rtlMarkdown.toggle",
-          "when": "resourceLangId == markdown || activeCustomEditorId == rtlMarkdown.editor",
+          "when": "resourceLangId == markdown || activeCustomEditorId == rtlMarkdown.editor || activeWebviewPanelId == 'markdown.preview' || activeCustomEditorId == 'vscode.markdown.preview.editor'",
           "group": "navigation@20"
+        },
+        {
+          "command": "rtlMarkdown.preview",
+          "when": "activeCustomEditorId == rtlMarkdown.editor",
+          "group": "navigation@19"
         }
       ],
       "commandPalette": [
         {
           "command": "rtlMarkdown.toggle",
-          "when": "resourceLangId == markdown || activeCustomEditorId == rtlMarkdown.editor"
+          "when": "resourceLangId == markdown || activeCustomEditorId == rtlMarkdown.editor || activeWebviewPanelId == 'markdown.preview' || activeCustomEditorId == 'vscode.markdown.preview.editor'"
         },
         {
           "command": "rtlMarkdown.standard",
@@ -100,7 +123,7 @@
             "ltr"
           ],
           "default": "rtl",
-          "description": "Initial direction for files without a remembered choice. The toggle remembers each file in this workspace."
+          "description": "Initial direction for the source editor and rendered previews. Source choices are remembered per file; the preview toggle is remembered for this workspace."
         },
         "rtlMarkdown.fontFamily": {
           "type": "string",
@@ -125,7 +148,11 @@
           "description": "Wrap long Markdown lines in the custom editor without changing the saved file."
         }
       }
-    }
+    },
+    "markdown.previewStyles": [
+      "./dist/preview.css"
+    ],
+    "markdown.markdownItPlugins": true
   },
   "scripts": {
     "build": "node scripts/build.mjs",
@@ -150,6 +177,7 @@
     "@types/vscode": "~1.96.0",
     "@vscode/vsce": "^3.6.0",
     "esbuild": "^0.25.0",
+    "markdown-it": "^14.3.3",
     "playwright": "^1.65.2",
     "typescript": "^5.8.0"
   }

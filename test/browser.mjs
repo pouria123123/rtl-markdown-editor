@@ -28,7 +28,7 @@ const browser = await chromium.launch({ executablePath: process.env.CHROMIUM_PAT
 const authority = new Authority(sample);
 const pages = [];
 const errors = [];
-let queue = Promise.resolve(), saved = '', history = [sample], historyIndex = 0;
+let queue = Promise.resolve(), saved = '', previewed = '', history = [sample], historyIndex = 0;
 const send = (page, message) => page.evaluate(m => window.dispatchEvent(new MessageEvent('message', { data: m })), message);
 async function broadcast(fromVersion, updates) {
   for (const page of pages) await send(page, { type: 'updates', fromVersion, updates: wire(updates) });
@@ -58,6 +58,7 @@ async function open(id, restored) {
         await send(page, { type: 'direction', direction: message.direction });
       } else if (message.type === 'action') {
         if (message.action === 'save') saved = authority.doc.toString();
+        if (message.action === 'preview') previewed = authority.doc.toString();
         if (message.action === 'undo' && historyIndex > 0) {
           historyIndex--; await record(minimalChange(authority.doc, history[historyIndex]), 'vscode-external', false);
         }
@@ -140,6 +141,17 @@ try {
   await c.locator('#recover').click(); await ready(c); await ready(a);
   assert.equal(authority.doc.toString(), 'پیش‌نویس بازیابی');
   assert.equal(await a.evaluate(() => window.__savedState.draft), 'پیش‌نویس بازیابی');
+  await c.locator('.cm-content').focus();
+  await c.keyboard.press('Control+End');
+  await c.keyboard.insertText(' پیش‌نمایش');
+  await c.locator('#preview').click();
+  await ready(c); await c.waitForTimeout(70);
+  assert.equal(previewed, 'پیش‌نویس بازیابی پیش‌نمایش', 'Preview must wait for pending edits');
+  await c.setViewportSize({ width: 320, height: 850 });
+  for (const id of ['preview', 'standard']) {
+    const bounds = await c.locator('#' + id).boundingBox();
+    assert.ok(bounds && bounds.x >= 0 && bounds.x + bounds.width <= 320, 'Toolbar actions must remain visible in a narrow split');
+  }
   assert.deepEqual(errors, []);
   console.log('PASS: RTL/LTR toggle and shortcut, code isolation, Persian/emoji input, queued Save, Undo/Redo, concurrent tabs, external updates, draft recovery, no browser errors.');
 } finally {

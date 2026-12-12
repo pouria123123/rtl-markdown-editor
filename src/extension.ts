@@ -4,6 +4,7 @@ import { ChangeSet, type Text } from '@codemirror/state';
 import { rebaseUpdates } from '@codemirror/collab';
 import { Authority, minimalChange, normalizeText, wire } from './sync-core';
 import type { ClientMessage, Direction, HostMessage, Settings } from './protocol';
+import { extendPreview, type PreviewMarkdownIt } from './preview';
 
 const VIEW_TYPE = 'rtlMarkdown.editor';
 type Client = { panel: vscode.WebviewPanel; id: string; ready: boolean };
@@ -103,9 +104,11 @@ class MarkdownProvider implements vscode.CustomTextEditorProvider, vscode.Dispos
   private readonly directions: Record<string, Direction>;
   private readonly status = vscode.window.createStatusBarItem(vscode.StatusBarAlignment.Right, 90);
   private readonly subscriptions: vscode.Disposable[] = [];
+  private previewMode: Direction | undefined;
 
   constructor(private readonly context: vscode.ExtensionContext) {
     this.directions = context.workspaceState.get('directions', {});
+    this.previewMode = context.workspaceState.get<Direction>('previewDirection');
     this.status.command = 'rtlMarkdown.toggle';
     this.status.name = 'Markdown text direction';
     this.subscriptions.push(
@@ -114,6 +117,8 @@ class MarkdownProvider implements vscode.CustomTextEditorProvider, vscode.Dispos
       vscode.workspace.onDidChangeConfiguration(event => {
         if (event.affectsConfiguration('rtlMarkdown') || event.affectsConfiguration('editor.fontFamily')) {
           for (const session of this.sessions.values()) for (const client of session.clients) send(client, { type: 'settings', settings: this.settings(session.document.uri) });
+          void vscode.commands.executeCommand('markdown.preview.refresh');
+          this.refreshStatus();
         }
       })
     );
@@ -126,6 +131,31 @@ class MarkdownProvider implements vscode.CustomTextEditorProvider, vscode.Dispos
     const editor = vscode.window.activeTextEditor;
     if (editor?.document.languageId === 'markdown' && input instanceof vscode.TabInputText) return { uri: editor.document.uri, custom: false };
     return undefined;
+  }
+
+  private previewActive(): boolean {
+    const input = vscode.window.tabGroups.activeTabGroup.activeTab?.input;
+    return input instanceof vscode.TabInputCustom && input.viewType === 'vscode.markdown.preview.editor'
+      || input instanceof vscode.TabInputWebview && (input.viewType === 'markdown.preview' || input.viewType.endsWith('-markdown.preview'));
+  }
+
+  previewDirection(): Direction {
+    if (this.previewMode === 'rtl' || this.previewMode === 'ltr') return this.previewMode;
+    return vscode.workspace.getConfiguration('rtlMarkdown').get<Direction>('defaultDirection', 'rtl');
+  }
+
+  async togglePreview(): Promise<void> {
+    this.previewMode = this.previewDirection() === 'rtl' ? 'ltr' : 'rtl';
+    this.refreshStatus();
+    await this.context.workspaceState.update('previewDirection', this.previewMode);
+    await vscode.commands.executeCommand('markdown.preview.refresh');
+  }
+
+  async preview(resource?: vscode.Uri): Promise<void> {
+    const uri = resource instanceof vscode.Uri ? resource : this.current()?.uri;
+    if (!uri) { void vscode.window.showInformationMessage('Open a Markdown file first.'); return; }
+    await vscode.commands.executeCommand('markdown.showPreviewToSide', uri, { locked: true });
+    this.refreshStatus();
   }
 
   private direction(uri: vscode.Uri): Direction {
@@ -150,6 +180,14 @@ class MarkdownProvider implements vscode.CustomTextEditorProvider, vscode.Dispos
   }
 
   refreshStatus(): void {
+    if (this.previewActive()) {
+      const rtl = this.previewDirection() === 'rtl';
+      this.status.text = `${rtl ? '$(text-direction-rtl)' : '$(text-direction-ltr)'} RTL Preview: ${rtl ? 'On' : 'Off'}`;
+      this.status.tooltip = 'Toggle RTL for rendered Markdown previews in this workspace (Ctrl+Alt+Shift+R)';
+      this.status.accessibilityInformation = { label: `Markdown preview right-to-left mode ${rtl ? 'on' : 'off'}. Click to toggle.` };
+      this.status.show();
+      return;
+    }
     const current = this.current();
     if (!current) { this.status.hide(); return; }
     const rtl = current.custom && this.direction(current.uri) === 'rtl';
@@ -160,6 +198,7 @@ class MarkdownProvider implements vscode.CustomTextEditorProvider, vscode.Dispos
   }
 
   async open(resource?: vscode.Uri, toggle = false): Promise<void> {
+    if (toggle && this.previewActive()) { await this.togglePreview(); return; }
     const current = this.current();
     const uri = resource instanceof vscode.Uri ? resource : current?.uri;
     if (!uri) { void vscode.window.showInformationMessage('Open a Markdown file first.'); return; }
@@ -215,6 +254,8 @@ class MarkdownProvider implements vscode.CustomTextEditorProvider, vscode.Dispos
               localSession.syncDocument();
             } else if (message.action === 'standard') {
               await vscode.commands.executeCommand('vscode.openWith', document.uri, 'default', { preview: false });
+            } else if (message.action === 'preview') {
+              await this.preview(document.uri);
             }
             send(client, { type: 'actionDone' });
           });
@@ -238,7 +279,7 @@ class MarkdownProvider implements vscode.CustomTextEditorProvider, vscode.Dispos
     return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src ${webview.cspSource} 'unsafe-inline'; script-src 'nonce-${nonce}';">
 <link rel="stylesheet" href="${style}"><title>RTL Markdown Editor</title></head><body>
-<header class="toolbar"><span class="title">Markdown</span><button id="direction" type="button" aria-pressed="true" title="Toggle right-to-left editing">RTL On</button><span id="direction-hint">Right to left</span><span class="spacer"></span><span id="sync" role="status" aria-live="polite">Loading…</span><button id="standard" type="button" title="Open this file in VS Code's standard text editor">Standard Editor</button></header>
+<header class="toolbar"><span class="title">Markdown</span><button id="direction" type="button" aria-pressed="true" title="Toggle right-to-left editing">RTL On</button><span id="direction-hint">Right to left</span><span class="spacer"></span><span id="sync" role="status" aria-live="polite">Loading…</span><button id="preview" type="button" title="Show rendered Markdown with tables and diagrams">Preview</button><button id="standard" type="button" title="Open this file in VS Code's standard text editor">Standard Editor</button></header>
 <div id="notice" role="alert" hidden><span id="notice-text"></span><button id="retry" type="button" hidden>Retry</button><button id="recover" type="button" hidden>Restore draft</button></div>
 <main id="editor" aria-label="Markdown source editor"></main><script nonce="${nonce}" src="${script}"></script></body></html>`;
   }
@@ -250,12 +291,15 @@ class MarkdownProvider implements vscode.CustomTextEditorProvider, vscode.Dispos
   }
 }
 
-export function activate(context: vscode.ExtensionContext): void {
+export function activate(context: vscode.ExtensionContext): { extendMarkdownIt: <T extends PreviewMarkdownIt>(markdown: T) => T } {
   const provider = new MarkdownProvider(context);
   context.subscriptions.push(provider,
     vscode.window.registerCustomEditorProvider(VIEW_TYPE, provider, { supportsMultipleEditorsPerDocument: true, webviewOptions: { retainContextWhenHidden: true } }),
     vscode.commands.registerCommand('rtlMarkdown.open', (uri?: vscode.Uri) => provider.open(uri)),
     vscode.commands.registerCommand('rtlMarkdown.toggle', (uri?: vscode.Uri) => provider.open(uri, true)),
-    vscode.commands.registerCommand('rtlMarkdown.standard', () => provider.standard())
+    vscode.commands.registerCommand('rtlMarkdown.standard', () => provider.standard()),
+    vscode.commands.registerCommand('rtlMarkdown.preview', (uri?: vscode.Uri) => provider.preview(uri)),
+    vscode.commands.registerCommand('rtlMarkdown.togglePreview', () => provider.togglePreview())
   );
+  return { extendMarkdownIt: markdown => extendPreview(markdown, () => provider.previewDirection()) };
 }
