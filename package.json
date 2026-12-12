@@ -1,0 +1,152 @@
+{
+  "name": "rtl-markdown-toggle",
+  "displayName": "RTL Markdown Toggle",
+  "description": "Edit Persian and Arabic Markdown with a reversible RTL/LTR toggle and left-to-right code blocks.",
+  "version": "0.1.0",
+  "publisher": "pouria-local",
+  "license": "MIT",
+  "engines": {
+    "vscode": "^1.96.0"
+  },
+  "categories": [
+    "Other"
+  ],
+  "keywords": [
+    "markdown",
+    "rtl",
+    "persian",
+    "arabic",
+    "bidi"
+  ],
+  "main": "./dist/extension.cjs",
+  "activationEvents": [
+    "onLanguage:markdown"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": true
+    },
+    "virtualWorkspaces": true
+  },
+  "contributes": {
+    "customEditors": [
+      {
+        "viewType": "rtlMarkdown.editor",
+        "displayName": "RTL Markdown Editor",
+        "selector": [
+          {
+            "filenamePattern": "*.{md,markdown,mdown,mkd,mdx,MD}"
+          }
+        ],
+        "priority": "option"
+      }
+    ],
+    "commands": [
+      {
+        "command": "rtlMarkdown.toggle",
+        "title": "Toggle RTL On / Off",
+        "category": "RTL Markdown",
+        "icon": "$(text-direction-rtl)"
+      },
+      {
+        "command": "rtlMarkdown.open",
+        "title": "Open RTL Markdown Editor",
+        "category": "RTL Markdown"
+      },
+      {
+        "command": "rtlMarkdown.standard",
+        "title": "Open Standard Text Editor",
+        "category": "RTL Markdown"
+      }
+    ],
+    "keybindings": [
+      {
+        "command": "rtlMarkdown.toggle",
+        "key": "ctrl+alt+shift+r",
+        "mac": "cmd+alt+shift+r",
+        "when": "editorLangId == markdown || activeCustomEditorId == rtlMarkdown.editor"
+      }
+    ],
+    "menus": {
+      "editor/title": [
+        {
+          "command": "rtlMarkdown.toggle",
+          "when": "resourceLangId == markdown || activeCustomEditorId == rtlMarkdown.editor",
+          "group": "navigation@20"
+        }
+      ],
+      "commandPalette": [
+        {
+          "command": "rtlMarkdown.toggle",
+          "when": "resourceLangId == markdown || activeCustomEditorId == rtlMarkdown.editor"
+        },
+        {
+          "command": "rtlMarkdown.standard",
+          "when": "activeCustomEditorId == rtlMarkdown.editor"
+        }
+      ]
+    },
+    "configuration": {
+      "title": "RTL Markdown",
+      "properties": {
+        "rtlMarkdown.defaultDirection": {
+          "type": "string",
+          "enum": [
+            "rtl",
+            "ltr"
+          ],
+          "default": "rtl",
+          "description": "Initial direction for files without a remembered choice. The toggle remembers each file in this workspace."
+        },
+        "rtlMarkdown.fontFamily": {
+          "type": "string",
+          "default": "IRANYekan, Vazirmatn, Segoe UI, sans-serif",
+          "description": "Font family for prose in the RTL Markdown editor. Code uses your VS Code editor font."
+        },
+        "rtlMarkdown.fontSize": {
+          "type": "number",
+          "default": 18,
+          "minimum": 10,
+          "maximum": 48,
+          "description": "Prose font size in pixels."
+        },
+        "rtlMarkdown.lineNumbers": {
+          "type": "boolean",
+          "default": true,
+          "description": "Show line numbers in the custom editor."
+        },
+        "rtlMarkdown.wordWrap": {
+          "type": "boolean",
+          "default": true,
+          "description": "Wrap long Markdown lines in the custom editor without changing the saved file."
+        }
+      }
+    }
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "check": "tsc --noEmit",
+    "test": "npm run build && node --test test/*.test.cjs",
+    "test:browser": "node test/browser.mjs",
+    "test:vscode": "node test/run-vscode.mjs",
+    "package": "npm run check && npm run build && vsce package --allow-missing-repository --no-dependencies --out ../outputs/rtl-markdown-toggle-0.1.0.vsix"
+  },
+  "dependencies": {
+    "@codemirror/collab": "^6.1.1",
+    "@codemirror/commands": "^6.8.1",
+    "@codemirror/lang-markdown": "^6.3.2",
+    "@codemirror/language": "^6.11.0",
+    "@codemirror/search": "^6.5.10",
+    "@codemirror/state": "^6.5.2",
+    "@codemirror/view": "^6.36.5",
+    "@lezer/highlight": "^1.2.1"
+  },
+  "devDependencies": {
+    "@types/node": "^22.0.0",
+    "@types/vscode": "~1.96.0",
+    "@vscode/vsce": "^3.6.0",
+    "esbuild": "^0.25.0",
+    "playwright": "^1.65.2",
+    "typescript": "^5.8.0"
+  }
+}

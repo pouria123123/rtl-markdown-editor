@@ -1,0 +1,42 @@
+:root {
+  color-scheme: light dark;
+  --prose-font: IRANYekan, Vazirmatn, sans-serif;
+  --prose-size: 18px;
+  --code-font: monospace;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body {
+  display: flex; flex-direction: column;
+  color: var(--vscode-editor-foreground, #d4d4d4);
+  background: var(--vscode-editor-background, #1e1e1e);
+  font: 13px var(--vscode-font-family, sans-serif);
+}
+[hidden] { display: none !important; }
+.toolbar {
+  display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+  min-height: 46px; padding: 8px 14px; direction: ltr;
+  border-bottom: 1px solid var(--vscode-editorGroup-border, #454545);
+}
+.title { font-weight: 600; }
+.spacer { flex: 1; }
+#sync, #direction-hint { color: var(--vscode-descriptionForeground, #aaa); font-size: 12px; }
+button {
+  font: inherit; padding: 5px 10px; min-height: 28px;
+  cursor: pointer; border: 1px solid var(--vscode-button-border, transparent);
+  border-radius: 3px; color: var(--vscode-button-secondaryForeground, #fff);
+  background: var(--vscode-button-secondaryBackground, #3a3d41);
+}
+button:hover { background: var(--vscode-button-secondaryHoverBackground, #45494e); }
+button:focus-visible { outline: 2px solid var(--vscode-focusBorder, #007fd4); outline-offset: 2px; }
+#direction[aria-pressed="true"] { background: var(--vscode-button-background, #0e639c); color: var(--vscode-button-foreground, white); }
+#direction[aria-pressed="true"]:hover { background: var(--vscode-button-hoverBackground, #1177bb); }
+#editor { flex: 1; min-height: 0; }
+#notice { display: flex; gap: 12px; align-items: center; padding: 9px 14px; background: var(--vscode-inputValidation-warningBackground, #493b13); border-bottom: 1px solid var(--vscode-inputValidation-warningBorder, #9d7d1b); }
+#notice-text { flex: 1; line-height: 1.6; }
+.cm-editor.cm-focused { outline: none; }
+.cm-line.rtl-code-line { direction: ltr !important; text-align: left !important; font-family: var(--code-font); font-size: 0.9em; background: var(--vscode-textCodeBlock-background, #ffffff08); }
+.rtl-inline-code { direction: ltr; unicode-bidi: isolate; font-family: var(--code-font); font-size: 0.92em; }
+.cm-search input, .cm-search button { font: 13px var(--vscode-font-family, sans-serif); }
+.cm-search input { background: var(--vscode-input-background, #333); color: var(--vscode-input-foreground, white); border: 1px solid var(--vscode-input-border, transparent); }
+@media (max-width: 520px) { #direction-hint { display: none; } .toolbar { gap: 8px; padding-inline: 8px; } }
